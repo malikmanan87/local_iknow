@@ -482,7 +482,6 @@ export default function NotesManager() {
                         </button>
                       </div>
                     )}
-                  </div>
 
                   {/* Meta Bar: Author & Date */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>

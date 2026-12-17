@@ -9,6 +9,7 @@ import {
   Phone, 
   CreditCard, 
   Mail,
+  Badge,
   ChevronLeft, 
   ChevronRight, 
   AlertCircle,
@@ -33,6 +34,7 @@ export default function StaffDirectory() {
   const [copiedIc, setCopiedIc] = useState(null);
   const [copiedName, setCopiedName] = useState(null);
   const [copiedEmail, setCopiedEmail] = useState(null);
+  const [copiedNoStaf, setCopiedNoStaf] = useState(null);
   const debounceTimerRef = useRef(null);
 
   // Format Malaysian IC (e.g. 940413145823 -> 940413-14-5823)
@@ -202,6 +204,30 @@ export default function StaffDirectory() {
     setCopiedEmail(email);
     setTimeout(() => {
       setCopiedEmail(null);
+    }, 2000);
+  };
+
+  // Auto Copy No. Staf (hanya ambil nombor sahaja, cth: UniSZA/AK/1119 -> 1119)
+  const handleCopyNoStaf = (noStaf) => {
+    if (!noStaf) return;
+
+    const digitsOnly = String(noStaf).replace(/\D/g, '');
+    const textToCopy = digitsOnly || String(noStaf);
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(textToCopy);
+    } else {
+      const textArea = document.createElement('textarea');
+      textArea.value = textToCopy;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+    }
+
+    setCopiedNoStaf(noStaf);
+    setTimeout(() => {
+      setCopiedNoStaf(null);
     }, 2000);
   };
 
@@ -386,6 +412,12 @@ export default function StaffDirectory() {
                 </th>
                 <th style={{ padding: '1rem 1.25rem', width: '170px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <Badge size={15} />
+                    <span>No. Staf (Klik Salin)</span>
+                  </div>
+                </th>
+                <th style={{ padding: '1rem 1.25rem', width: '170px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                     <CreditCard size={15} />
                     <span>No. KP (Klik Salin)</span>
                   </div>
@@ -441,6 +473,7 @@ export default function StaffDirectory() {
                   const isNameCopied = copiedName === staff.nama;
                   const emailValue = staff.email || staff.emel || null;
                   const isEmailCopied = copiedEmail === emailValue;
+                  const isNoStafCopied = copiedNoStaf === staff.no_staf;
                   const formattedIc = formatIcNumber(staff.nokp);
                   const formattedPhone = formatPhoneNumber(staff.no_tel);
 
@@ -549,6 +582,54 @@ export default function StaffDirectory() {
                             {staff.nama}
                           </span>
                           {isNameCopied ? (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontWeight: 600, fontSize: '0.75rem', color: 'var(--accent-emerald)', flexShrink: 0 }}>
+                              <Check size={14} color="var(--accent-emerald)" />
+                              <span>Disalin!</span>
+                            </span>
+                          ) : (
+                            <Copy size={13} style={{ opacity: 0.35, flexShrink: 0 }} />
+                          )}
+                        </button>
+                      </td>
+
+                      {/* No. Staf dengan Klik Auto-Copy */}
+                      <td style={{ padding: '1.1rem 1.25rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyNoStaf(staff.no_staf)}
+                          title="Klik untuk salin No. Staf (nombor sahaja)"
+                          style={{
+                            background: isNoStafCopied ? 'rgba(16, 185, 129, 0.2)' : 'transparent',
+                            border: `1px solid ${isNoStafCopied ? 'var(--accent-emerald)' : 'transparent'}`,
+                            color: isNoStafCopied ? 'var(--accent-emerald)' : '#e2e8f0',
+                            padding: '0.35rem 0.6rem',
+                            margin: '-0.35rem -0.6rem',
+                            borderRadius: '8px',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.5rem',
+                            transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                            fontFamily: 'inherit'
+                          }}
+                          onMouseOver={(e) => {
+                            if (!isNoStafCopied) {
+                              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
+                              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+                            }
+                          }}
+                          onMouseOut={(e) => {
+                            if (!isNoStafCopied) {
+                              e.currentTarget.style.background = 'transparent';
+                              e.currentTarget.style.borderColor = 'transparent';
+                            }
+                          }}
+                        >
+                          <span style={{ fontSize: '0.88rem', fontFamily: 'monospace', letterSpacing: '0.3px' }}>
+                            {staff.no_staf || '-'}
+                          </span>
+                          {isNoStafCopied ? (
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontWeight: 600, fontSize: '0.75rem', color: 'var(--accent-emerald)', flexShrink: 0 }}>
                               <Check size={14} color="var(--accent-emerald)" />
                               <span>Disalin!</span>
@@ -668,7 +749,7 @@ export default function StaffDirectory() {
               ) : activeQuery ? (
                 // No Results State
                 <tr>
-                  <td colSpan={7} style={{ padding: '3.5rem 1rem', textAlign: 'center' }}>
+                  <td colSpan={8} style={{ padding: '3.5rem 1rem', textAlign: 'center' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
                       <div style={{
                         background: 'rgba(255, 255, 255, 0.04)',
@@ -688,7 +769,7 @@ export default function StaffDirectory() {
               ) : (
                 // Initial Empty State
                 <tr>
-                  <td colSpan={7} style={{ padding: '4rem 1rem', textAlign: 'center' }}>
+                  <td colSpan={8} style={{ padding: '4rem 1rem', textAlign: 'center' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
                       <div style={{
                         background: 'rgba(16, 185, 129, 0.08)',
